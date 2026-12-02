@@ -48,7 +48,7 @@ docs/uml/         diagramas de clases y de secuencia
 - [x] Fase 2: State
 - [x] Fase 3: Strategy
 - [x] Fase 4: Chain of Responsibility
-- [ ] Fase 5: Observer
+- [x] Fase 5: Observer
 - [ ] Fase 6: Command
 - [ ] Fase 7: integración
 - [ ] Fase 8: documentación y UML

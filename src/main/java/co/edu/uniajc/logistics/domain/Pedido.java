@@ -1,11 +1,14 @@
 package co.edu.uniajc.logistics.domain;
 
+import co.edu.uniajc.logistics.events.EventoPedido;
+import co.edu.uniajc.logistics.events.PublicadorEventos;
 import co.edu.uniajc.logistics.shipping.EnvioEstandar;
 import co.edu.uniajc.logistics.shipping.EstrategiaEnvio;
 import co.edu.uniajc.logistics.shipping.SolicitudEnvio;
 import co.edu.uniajc.logistics.state.EstadoPedido;
 import co.edu.uniajc.logistics.state.Pendiente;
 import java.math.BigDecimal;
+import java.time.Instant;
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
@@ -23,6 +26,7 @@ public class Pedido {
     private BigDecimal descuento = BigDecimal.ZERO;
     private EstadoPedido estado = Pendiente.INSTANCIA;
     private EstrategiaEnvio estrategiaEnvio;
+    private final PublicadorEventos publicador = new PublicadorEventos();
 
     /** Por defecto el pedido usa envío estándar. */
     public Pedido(Cliente cliente, List<ItemPedido> items, Direccion direccionEntrega) {
@@ -67,6 +71,11 @@ public class Pedido {
 
     public void setDescuento(BigDecimal descuento) {
         this.descuento = Objects.requireNonNull(descuento, "descuento");
+    }
+
+    /** Punto de suscripción para los observadores de este pedido. */
+    public PublicadorEventos getPublicador() {
+        return publicador;
     }
 
     public EstrategiaEnvio getEstrategiaEnvio() {
@@ -120,10 +129,11 @@ public class Pedido {
         transicionar(estado.cancelar());
     }
 
-    /** El estado valida la transición (lanza excepción si es inválida); aquí solo se aplica. */
+    /** El estado ya validó la transición (si era inválida lanzó excepción); aquí se aplica y se notifica. */
     private void transicionar(EstadoPedido nuevo) {
-        // Fase 5 (Observer): aquí se publicará el evento (estado anterior -> nuevo).
+        EstadoPedido anterior = this.estado;
         this.estado = nuevo;
+        publicador.publicar(new EventoPedido(id, cliente.email(), anterior, nuevo, Instant.now()));
     }
 
     /** Suma de los subtotales de los ítems, sin descuento ni envío. */
