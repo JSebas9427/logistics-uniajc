@@ -1,15 +1,15 @@
 package co.edu.uniajc.logistics.state;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import co.edu.uniajc.logistics.domain.Cliente;
 import co.edu.uniajc.logistics.domain.Direccion;
 import co.edu.uniajc.logistics.domain.ItemPedido;
 import co.edu.uniajc.logistics.domain.Pedido;
+import co.edu.uniajc.logistics.domain.exception.OperacionNoPermitidaException;
 import co.edu.uniajc.logistics.domain.exception.TransicionInvalidaException;
 import java.math.BigDecimal;
 import java.util.List;
@@ -117,11 +117,11 @@ class CicloVidaPedidoTest {
 
     @Test
     void soloSePermiteModificarAntesDelEnvio() {
-        assertTrue(Pendiente.INSTANCIA.permiteModificacion());
-        assertTrue(Pagado.INSTANCIA.permiteModificacion());
-        assertTrue(EnPreparacion.INSTANCIA.permiteModificacion());
-        assertFalse(Enviado.INSTANCIA.permiteModificacion());
-        assertFalse(Entregado.INSTANCIA.permiteModificacion());
-        assertFalse(Cancelado.INSTANCIA.permiteModificacion());
+        assertDoesNotThrow(Pendiente.INSTANCIA::autorizarModificacion);
+        assertDoesNotThrow(Pagado.INSTANCIA::autorizarModificacion);
+        assertDoesNotThrow(EnPreparacion.INSTANCIA::autorizarModificacion);
+        assertThrows(OperacionNoPermitidaException.class, Enviado.INSTANCIA::autorizarModificacion);
+        assertThrows(OperacionNoPermitidaException.class, Entregado.INSTANCIA::autorizarModificacion);
+        assertThrows(OperacionNoPermitidaException.class, Cancelado.INSTANCIA::autorizarModificacion);
     }
 }

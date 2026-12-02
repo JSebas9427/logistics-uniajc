@@ -1,5 +1,6 @@
 package co.edu.uniajc.logistics.state;
 
+import co.edu.uniajc.logistics.domain.exception.OperacionNoPermitidaException;
 import co.edu.uniajc.logistics.domain.exception.TransicionInvalidaException;
 
 /**
@@ -44,8 +45,8 @@ public abstract class EstadoBase implements EstadoPedido {
     }
 
     @Override
-    public boolean permiteModificacion() {
-        return false;
+    public void autorizarModificacion() {
+        throw new OperacionNoPermitidaException("No se puede modificar un pedido en estado " + nombre());
     }
 
     @Override

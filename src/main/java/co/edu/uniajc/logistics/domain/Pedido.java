@@ -61,7 +61,9 @@ public class Pedido {
         return direccionEntrega;
     }
 
+    /** Solo se permite antes del envío (lo decide el estado). */
     public void setDireccionEntrega(Direccion direccionEntrega) {
+        estado.autorizarModificacion();
         this.direccionEntrega = Objects.requireNonNull(direccionEntrega, "direccionEntrega");
     }
 
@@ -69,7 +71,9 @@ public class Pedido {
         return descuento;
     }
 
+    /** Solo se permite antes del envío (lo decide el estado). */
     public void setDescuento(BigDecimal descuento) {
+        estado.autorizarModificacion();
         this.descuento = Objects.requireNonNull(descuento, "descuento");
     }
 

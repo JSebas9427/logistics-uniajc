@@ -24,7 +24,7 @@ public final class Pendiente extends EstadoBase {
     }
 
     @Override
-    public boolean permiteModificacion() {
-        return true;
+    public void autorizarModificacion() {
+        // Aún no se ha enviado: se puede modificar, no hace nada.
     }
 }
