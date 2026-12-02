@@ -39,6 +39,11 @@ public abstract class EstadoBase implements EstadoPedido {
     }
 
     @Override
+    public void autorizarCambioEnvio() {
+        throw rechazar("cambiar la modalidad de envío");
+    }
+
+    @Override
     public boolean permiteModificacion() {
         return false;
     }

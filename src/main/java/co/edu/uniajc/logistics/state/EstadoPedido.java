@@ -19,6 +19,9 @@ public interface EstadoPedido {
 
     EstadoPedido cancelar();
 
+    /** Lanza TransicionInvalidaException si ya no se puede cambiar la modalidad de envío (solo antes del pago). */
+    void autorizarCambioEnvio();
+
     /** Indica si un operador aún puede modificar el pedido (lo usa el patrón Command). */
     boolean permiteModificacion();
 }

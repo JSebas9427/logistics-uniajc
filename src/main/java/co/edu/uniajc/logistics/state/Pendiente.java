@@ -19,6 +19,11 @@ public final class Pendiente extends EstadoBase {
     }
 
     @Override
+    public void autorizarCambioEnvio() {
+        // Pendiente (antes del pago) sí permite cambiar el envío: no hace nada.
+    }
+
+    @Override
     public boolean permiteModificacion() {
         return true;
     }

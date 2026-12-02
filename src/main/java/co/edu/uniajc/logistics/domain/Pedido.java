@@ -1,5 +1,8 @@
 package co.edu.uniajc.logistics.domain;
 
+import co.edu.uniajc.logistics.shipping.EnvioEstandar;
+import co.edu.uniajc.logistics.shipping.EstrategiaEnvio;
+import co.edu.uniajc.logistics.shipping.SolicitudEnvio;
 import co.edu.uniajc.logistics.state.EstadoPedido;
 import co.edu.uniajc.logistics.state.Pendiente;
 import java.math.BigDecimal;
@@ -19,8 +22,16 @@ public class Pedido {
     private Direccion direccionEntrega;
     private BigDecimal descuento = BigDecimal.ZERO;
     private EstadoPedido estado = Pendiente.INSTANCIA;
+    private EstrategiaEnvio estrategiaEnvio;
 
+    /** Por defecto el pedido usa envío estándar. */
     public Pedido(Cliente cliente, List<ItemPedido> items, Direccion direccionEntrega) {
+        this(cliente, items, direccionEntrega, new EnvioEstandar());
+    }
+
+    public Pedido(Cliente cliente, List<ItemPedido> items, Direccion direccionEntrega,
+                  EstrategiaEnvio estrategiaEnvio) {
+        this.estrategiaEnvio = Objects.requireNonNull(estrategiaEnvio, "estrategiaEnvio");
         this.id = UUID.randomUUID().toString();
         this.cliente = Objects.requireNonNull(cliente, "cliente");
         this.items = List.copyOf(Objects.requireNonNull(items, "items"));
@@ -56,6 +67,33 @@ public class Pedido {
 
     public void setDescuento(BigDecimal descuento) {
         this.descuento = Objects.requireNonNull(descuento, "descuento");
+    }
+
+    public EstrategiaEnvio getEstrategiaEnvio() {
+        return estrategiaEnvio;
+    }
+
+    /** Cambia la modalidad de envío en tiempo de ejecución; el estado solo lo autoriza antes del pago. */
+    public void setEstrategiaEnvio(EstrategiaEnvio estrategiaEnvio) {
+        estado.autorizarCambioEnvio();
+        this.estrategiaEnvio = Objects.requireNonNull(estrategiaEnvio, "estrategiaEnvio");
+    }
+
+    public BigDecimal costoEnvio() {
+        return estrategiaEnvio.calcularCosto(solicitudEnvio());
+    }
+
+    public int diasEstimadosEnvio() {
+        return estrategiaEnvio.calcularDiasEstimados(solicitudEnvio());
+    }
+
+    /** Total = subtotal - descuento + envío. Se calcula al consultarlo, así siempre está actualizado. */
+    public BigDecimal total() {
+        return subtotal().subtract(descuento).add(costoEnvio());
+    }
+
+    private SolicitudEnvio solicitudEnvio() {
+        return new SolicitudEnvio(pesoTotalKg(), subtotal(), direccionEntrega.pais());
     }
 
     public EstadoPedido getEstado() {
