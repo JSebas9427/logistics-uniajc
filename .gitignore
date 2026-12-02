@@ -1,0 +1,16 @@
+target/
+*.class
+*.log
+
+# IDEs
+.idea/
+*.iml
+.vscode/
+.classpath
+.project
+.settings/
+nbproject/
+
+# SO
+.DS_Store
+Thumbs.db
