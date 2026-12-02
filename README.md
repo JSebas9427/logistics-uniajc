@@ -44,7 +44,7 @@ docs/uml/         diagramas de clases y de secuencia
 ## Estado del proyecto
 
 - [x] Fase 0: estructura inicial
-- [ ] Fase 1: dominio base
+- [x] Fase 1: dominio base
 - [ ] Fase 2: State
 - [ ] Fase 3: Strategy
 - [ ] Fase 4: Chain of Responsibility
