@@ -1,5 +1,7 @@
 package co.edu.uniajc.logistics.domain;
 
+import co.edu.uniajc.logistics.state.EstadoPedido;
+import co.edu.uniajc.logistics.state.Pendiente;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Objects;
@@ -16,6 +18,7 @@ public class Pedido {
     private final List<ItemPedido> items;
     private Direccion direccionEntrega;
     private BigDecimal descuento = BigDecimal.ZERO;
+    private EstadoPedido estado = Pendiente.INSTANCIA;
 
     public Pedido(Cliente cliente, List<ItemPedido> items, Direccion direccionEntrega) {
         this.id = UUID.randomUUID().toString();
@@ -53,6 +56,36 @@ public class Pedido {
 
     public void setDescuento(BigDecimal descuento) {
         this.descuento = Objects.requireNonNull(descuento, "descuento");
+    }
+
+    public EstadoPedido getEstado() {
+        return estado;
+    }
+
+    public void pagar() {
+        transicionar(estado.pagar());
+    }
+
+    public void preparar() {
+        transicionar(estado.preparar());
+    }
+
+    public void enviar() {
+        transicionar(estado.enviar());
+    }
+
+    public void entregar() {
+        transicionar(estado.entregar());
+    }
+
+    public void cancelar() {
+        transicionar(estado.cancelar());
+    }
+
+    /** El estado valida la transición (lanza excepción si es inválida); aquí solo se aplica. */
+    private void transicionar(EstadoPedido nuevo) {
+        // Fase 5 (Observer): aquí se publicará el evento (estado anterior -> nuevo).
+        this.estado = nuevo;
     }
 
     /** Suma de los subtotales de los ítems, sin descuento ni envío. */
