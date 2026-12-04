@@ -51,4 +51,4 @@ docs/uml/         diagramas de clases y de secuencia
 - [x] Fase 5: Observer
 - [x] Fase 6: Command
 - [x] Fase 7: integración
-- [ ] Fase 8: documentación y UML
+- [x] Fase 8: documentación y UML
